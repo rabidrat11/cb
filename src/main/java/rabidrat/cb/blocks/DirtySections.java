@@ -2,10 +2,17 @@ package rabidrat.cb.blocks;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -17,14 +24,10 @@ final class DirtySections {
     private DirtySections() {}
 
     /** Sections handed to the renderer per tick. */
-    private static final int PER_TICK = 4;
+    private static final int PER_TICK = 16;
 
     private static final ArrayDeque<Long> pending = new ArrayDeque<>();
     private static final Set<Long> pendingSet = new HashSet<>();
-
-    static long sectionKey(int x, int y, int z) {
-        return BlockPos.asLong(x >> 4, y >> 4, z >> 4);
-    }
 
     static void queue(Collection<Long> sections) {
         for (long section : sections) {
@@ -32,14 +35,42 @@ final class DirtySections {
         }
     }
 
-    /** Every section holding a cosmetic block of the caches, queued. */
+    /** {@link #queue}, the sections nearest to the player first. */
+    private static void queueNearestFirst(Set<Long> sections) {
+        SectionPos center = SectionPos.of(Minecraft.getInstance().gameRenderer.mainCamera().position());
+        List<Long> sorted = new ArrayList<>(sections);
+        sorted.sort(Comparator.comparingDouble(section -> center.distSqr(BlockPos.of(section))));
+        queue(sorted);
+    }
+
+    /** Every section holding a block within one of a cosmetic block of the caches, queued. */
     static void markAllCached() {
         if (Minecraft.getInstance().level == null) return;
         Set<Long> sections = new HashSet<>();
         for (long packed : ReplacementCache.active.keySet()) {
-            sections.add(sectionKey(BlockPos.getX(packed), BlockPos.getY(packed), BlockPos.getZ(packed)));
+            addAround(sections, BlockPos.getX(packed), BlockPos.getY(packed), BlockPos.getZ(packed));
         }
-        queue(sections);
+        queueNearestFirst(sections);
+    }
+
+    /** Every loaded section with water or lava in it, queued. */
+    static void markFluids() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        Set<Long> sections = new HashSet<>();
+        SectionPos center = SectionPos.of(mc.gameRenderer.mainCamera().position());
+        int radius = mc.options.getEffectiveRenderDistance() + 1;
+        for (int cx = center.x() - radius; cx <= center.x() + radius; cx++) {
+            for (int cz = center.z() - radius; cz <= center.z() + radius; cz++) {
+                LevelChunk chunk = mc.level.getChunkSource().getChunk(cx, cz, ChunkStatus.FULL, false);
+                if (chunk == null) continue;
+                LevelChunkSection[] column = chunk.getSections();
+                for (int i = 0; i < column.length; i++) {
+                    if (column[i].hasFluid()) sections.add(BlockPos.asLong(cx, chunk.getSectionYFromSectionIndex(i), cz));
+                }
+            }
+        }
+        queueNearestFirst(sections);
     }
 
     /** Hands a few queued sections to the renderer. Per tick. */
@@ -86,11 +117,16 @@ final class DirtySections {
 
     private static Set<Long> around(BlockPos pos) {
         Set<Long> sections = new HashSet<>(8);
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dy = -1; dy <= 1; dy++) {
-                for (int dz = -1; dz <= 1; dz++) sections.add(sectionKey(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz));
+        addAround(sections, pos.getX(), pos.getY(), pos.getZ());
+        return sections;
+    }
+
+    /** Adds every section holding a block within one of a position: a block on an edge also shows or hides faces across it. */
+    static void addAround(Set<Long> sections, int x, int y, int z) {
+        for (int cx = (x - 1) >> 4; cx <= (x + 1) >> 4; cx++) {
+            for (int cy = (y - 1) >> 4; cy <= (y + 1) >> 4; cy++) {
+                for (int cz = (z - 1) >> 4; cz <= (z + 1) >> 4; cz++) sections.add(BlockPos.asLong(cx, cy, cz));
             }
         }
-        return sections;
     }
 }

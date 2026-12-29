@@ -22,6 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Objects;
+
 /**
  * Cosmetic Blocks: single blocks, or whole areas, drawn as other blocks on your screen only. Ported from
  * cosmetic-blocks (cosmetic/CosmeticBlocks.kt), the per-position editing system: Edit Mode's brush, World Edit's
@@ -43,8 +45,8 @@ public final class CosmeticBlocks {
     private static volatile boolean keepBlockSize;
     private static volatile boolean lavaAsWater;
     private static volatile boolean inDungeon;
-    /** What the redraw-everything settings were last tick, to notice a change. */
-    private static int lastLook = -1;
+    /** The water colour drawn last tick, to notice a change. */
+    private static @Nullable Integer lastWaterColor;
     private static boolean loaded;
 
     public static void register() {
@@ -130,7 +132,8 @@ public final class CosmeticBlocks {
 
     /** The water colour Custom Water Color draws instead of the biome's, or null for the biome's. Render thread. */
     public static @Nullable Integer waterColor() {
-        return drawing && settings.customWaterColor.get() ? settings.waterColor.get() : null;
+        // Opaque: without Sodium the game takes the opacity from here too.
+        return drawing && settings.customWaterColor.get() ? 0xFF000000 | settings.waterColor.get() : null;
     }
 
     // ==================== Input ====================
@@ -229,18 +232,19 @@ public final class CosmeticBlocks {
         ensureLoaded();
         Minecraft mc = Minecraft.getInstance();
         inDungeon = Dungeon.inDungeon();
+        boolean wasDrawing = drawing, keptBlockSize = keepBlockSize, hadLavaAsWater = lavaAsWater;
         drawing = settings.isEnabled() && (!settings.onlyInDungeons.get() || inDungeon);
         keepBlockSize = settings.keepBlockSize.get();
         lavaAsWater = drawing && settings.lavaAsWater.get();
-        int look = (drawing ? 1 : 0) | (keepBlockSize ? 2 : 0) | (lavaAsWater ? 4 : 0) | (settings.customWaterColor.get() ? 8 : 0)
-            | settings.waterColor.get() << 4;
-        if (look != lastLook) {
-            if (lastLook != -1 && mc.level != null) {
-                ReplacementCache.forgetShapes();
-                mc.levelExtractor.allChanged();
-            }
-            lastLook = look;
+        Integer waterColor = waterColor();
+        // Only what looks different is redrawn: a dungeon is recognised after its chunks are there, and redrawing the
+        // whole world then would make it vanish and load again.
+        if (drawing != wasDrawing || drawing && keepBlockSize != keptBlockSize) {
+            ReplacementCache.forgetShapes();
+            DirtySections.markAllCached();
         }
+        if (lavaAsWater != hadLavaAsWater || !Objects.equals(waterColor, lastWaterColor)) DirtySections.markFluids();
+        lastWaterColor = waterColor;
         if (mc.level == null) return;
         pollKeys(mc);
         if (settings.roomScanning.get() && inDungeon) RoomStore.tick();

@@ -127,7 +127,7 @@ final class RoomStore {
         Set<Long> sections = new HashSet<>();
         for (long key : cachedKeys) {
             int x = BlockPos.getX(key), y = BlockPos.getY(key), z = BlockPos.getZ(key);
-            sections.add(DirtySections.sectionKey(x, y, z));
+            DirtySections.addAround(sections, x, y, z);
             ReplacementStore.restoreFromStore(x, y, z);
         }
         cachedKeys.clear();
@@ -163,7 +163,7 @@ final class RoomStore {
                             BlockStateCodec.rotateFromNorth(entry.state(), room.rotation()), entry.phantom());
                     }
                     cachedKeys.add(packed);
-                    sections.add(DirtySections.sectionKey(world.getX(), world.getY(), world.getZ()));
+                    DirtySections.addAround(sections, world.getX(), world.getY(), world.getZ());
                 }
             }
             cachedRoom = room.name();
