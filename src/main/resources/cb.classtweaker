@@ -1,0 +1,9 @@
+classTweaker	v1	official
+
+# Cosmetic Mobs: which mobs have a model to draw another as, and what a renderer does to one before drawing it, to measure it.
+accessible	field	net/minecraft/client/renderer/entity/EntityRenderDispatcher	renderers	Ljava/util/Map;
+accessible	method	net/minecraft/client/renderer/entity/LivingEntityRenderer	setupRotations	(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V
+accessible	method	net/minecraft/client/renderer/entity/LivingEntityRenderer	scale	(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;)V
+
+# Block Remaps: a gateway made for drawing starts old enough not to shoot a new gateway's beam.
+accessible	field	net/minecraft/world/level/block/entity/TheEndGatewayBlockEntity	age	J

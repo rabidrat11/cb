@@ -1,0 +1,11 @@
+{
+  "key.category.cb.main": "cb",
+  "key.cb.menu": "Open the menu",
+  "key.cb.edit_mode": "Edit",
+  "key.cb.place_mode": "Place in the air",
+  "key.cb.world_edit": "World Edit",
+  "key.cb.block_selector": "Block selector",
+  "key.cb.block_wheel": "Block wheel (hold)",
+  "key.cb.ruler": "Ruler",
+  "key.cb.freecam": "Freecam"
+}

@@ -1,0 +1,30 @@
+{
+	"required": true,
+	"package": "rabidrat.cb.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"CosmeticFreecamMixin",
+		"CosmeticMobsMixin",
+		"CosmeticMouseMixin",
+		"CosmeticPickMixin",
+		"CosmeticWaterColorMixin",
+		"FreecamInputMixin",
+		"LevelRendererGizmoMixin",
+		"LightMixin",
+		"RemapBlockEffectsMixin",
+		"RemapBlockEntityDrawMixin",
+		"RemapBlockEntityMixin",
+		"RemapBreakSoundMixin",
+		"RemapFaceCullingMixin",
+		"RemapGatewayFacesMixin",
+		"RemapModelSetMixin",
+		"RemapRenderSectionRegionMixin",
+		"RemapSodiumLevelSliceMixin",
+		"RemapSodiumOcclusionMixin",
+		"RemapStepSoundMixin",
+		"TabListMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -1,0 +1,34 @@
+{
+	"schemaVersion": 1,
+	"id": "cb",
+	"version": "${version}",
+	"name": "cb",
+	"description": "Change how blocks and mobs look, on your screen only: place cosmetic blocks, remap whole block types and draw mobs as other mobs.",
+	"authors": [
+		"rabidrat"
+	],
+	"license": "CC0-1.0",
+	"icon": "assets/cb/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"rabidrat.cb.CbClient"
+		],
+		"modmenu": [
+			"rabidrat.cb.ui.ModMenu"
+		]
+	},
+	"mixins": [
+		"cb.mixins.json"
+	],
+	"accessWidener": "cb.classtweaker",
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}
