@@ -10,7 +10,7 @@ It only draws. The world, what you walk on and what your clicks hit stay real, a
 
 ## Installing
 
-Put the jar in your `mods` folder with [Fabric API](https://modrinth.com/mod/fabric-api). Works with Sodium. Mod Menu is optional.
+Download the jar from [Releases](https://github.com/rabidrat11/cb/releases) and put it in your `mods` folder with [Fabric API](https://modrinth.com/mod/fabric-api). Works with Sodium. Mod Menu is optional.
 
 ## Using it
 
@@ -62,6 +62,8 @@ Everything is in `config/cb`: `settings.json`, the remap profiles in `remap_prof
 ## Building
 
 `./gradlew build` with Java 25. The jar lands in `build/libs`.
+
+GitHub builds every push too. To release a version, set `version` in `gradle.properties`, then push a tag of the same number: `git tag v1.0.1 && git push origin v1.0.1`. The release and its jar are made from that.
 
 ## Licence
 
